@@ -32,6 +32,7 @@ minikube start
 eval "$(minikube docker-env)"
 docker build -t [name-app]:v1 .
 docker images | grep [name-app]
+```
 
 Deploy to Minikube:
 
@@ -41,5 +42,6 @@ kubectl get deployments
 kubectl get pods
 kubectl get services
 minikube service careval3-app
+```
 
 By the end, the output will be the Application opened in your local browser
