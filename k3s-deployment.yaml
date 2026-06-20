@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: careval3-app
+  namespace: careval3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: careval3-app
+  template:
+    metadata:
+      labels:
+        app: careval3-app
+    spec:
+      containers:
+        - name: careval3-app
+          image: ghcr.io/colochoo/careval3-app:v1.1
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: careval3-app
+  namespace: careval3
+spec:
+  selector:
+    app: careval3-app
+  ports:
+    - port: 80
+      targetPort: 80
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: careval3-app
+  namespace: careval3
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: careval3.k3s.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: careval3-app
+                port:
+                  number: 80
