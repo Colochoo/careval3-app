@@ -15,9 +15,12 @@ spec:
     spec:
       containers:
         - name: careval3-app
-          image: ghcr.io/colochoo/careval3-app:v1.1
+          image: ghcr.io/colochoo/careval3-app:v3	  
+          envFrom:
+            -secretRef:
+              name: careval3-app-secrets
           ports:
-            - containerPort: 80
+            - containerPort: 3000
           resources:
             requests:
               cpu: 100m
@@ -36,7 +39,7 @@ spec:
     app: careval3-app
   ports:
     - port: 80
-      targetPort: 80
+      targetPort: 3000
   type: ClusterIP
 ---
 apiVersion: networking.k8s.io/v1

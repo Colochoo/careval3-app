@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-club-bg text-club-charcoal;
+  position: relative;
+}
+
+/* Subtle paper grain so flat color fields read as textured trail dust, not a flat UI mockup. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0 0.13 0 0 0 0.05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  @apply font-display uppercase tracking-wide;
+}
+
+a,
+button,
+input,
+textarea {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-club-orange-dark focus-visible:ring-offset-2 focus-visible:ring-offset-club-bg;
+}
+
+@layer components {
+  /* Small caps label used above headings, styled after a race-plate tag. */
+  .kicker {
+    @apply inline-flex items-center gap-2 border border-club-charcoal/30 px-2.5 py-1 font-display text-xs uppercase tracking-[0.2em] text-club-earth;
+  }
+
+  /* Two-digit numbered tab that precedes section headings, echoing numberplates. */
+  .section-tag {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center bg-club-charcoal font-display text-sm text-club-bg;
+  }
+
+  /* Thin tread-pattern rule used to separate page bands. */
+  .tread-rule {
+    @apply h-[6px] w-full bg-tread bg-repeat-x text-club-earth-light;
+    background-size: 16px 6px;
+  }
+
+  .club-card {
+    @apply border border-club-earth-light bg-white p-5 transition-transform duration-150 ease-out;
+  }
+
+  .club-card-hover {
+    @apply hover:-translate-y-0.5 hover:border-club-charcoal;
+  }
+}

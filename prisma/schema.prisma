@@ -1,0 +1,97 @@
+// This file is the "blueprint" for our database. Each `model` becomes a table,
+// and each line inside is a column. Prisma reads this to (a) create/update the
+// database tables (via migrations) and (b) generate the typed `prisma` client
+// we use in the code.
+
+// Generates the Prisma client — the object we import as `prisma` everywhere.
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Which database we're using and where it lives. The connection string is kept
+// in the DATABASE_URL environment variable (never hard-coded here).
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A fixed list of allowed roles. For now there's only ADMIN.
+enum Role {
+  ADMIN
+}
+
+// The administrator account(s) who can log in and manage content.
+model User {
+  id           String   @id @default(cuid()) // random unique id
+  name         String
+  email        String   @unique // no two users can share an email
+  passwordHash String   // the scrambled password, never the real one
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now()) // set automatically when created
+  updatedAt    DateTime @updatedAt // updated automatically on every change
+}
+
+// All the editable text/images for the home page. We only ever keep ONE row of
+// this (the app treats it as a single record), so editing updates that one row.
+model HomeContent {
+  id                String   @id @default(cuid())
+  clubName          String   @default("University Dirt Bike Society")
+  heroTitle         String
+  heroSubtitle      String
+  heroImageUrl      String?
+
+  // Object path in Supabase Storage, like GalleryImage.imagePath. Null when the hero points at a local file under public/images.
+  heroImagePath     String?
+  introductionTitle String
+  introductionText  String
+  missionTitle      String
+  missionText       String
+  membershipText    String
+  contactText       String
+  // The "Where We Ride" spots: a JSON array of { name, location, url }.
+  // Stored here rather than as a separate model because it's a small, fixed
+  // list that belongs to the single home page record.
+  ridingSpots       Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// One photo in the gallery. Ordered on the page by displayOrder.
+model GalleryImage {
+  id           String    @id @default(cuid())
+  title        String
+  imageUrl     String    // the public URL we actually show
+  // Object path inside the Supabase Storage bucket. Null for the seeded items that still point at local files under public/images.
+  imagePath    String?
+  altText      String
+  caption      String?
+  eventDate    DateTime?
+  displayOrder Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// A club announcement/event notice. Only "published" ones show on the public site.
+model Announcement {
+  id        String    @id @default(cuid())
+  title     String
+  summary   String    // short blurb shown in previews
+  content   String    // the full message
+  eventDate DateTime? // optional — set when it's about a dated event
+  location  String?
+  published Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+// A longer article / ride recap.
+model Article {
+  id            String    @id @default(cuid())
+  title         String
+  excerpt       String    // short teaser shown before you expand it
+  content       String    // the full article text
+  published     Boolean   @default(true)
+  publishedAt   DateTime? // optional publication date
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
