@@ -35,12 +35,18 @@ This project started as a simple Nginx test page used to complete the class's pr
 careval3-app/
 ├── auth.ts                        # Auth.js config (login logic, session callbacks)
 ├── Dockerfile                     # Multi-stage production image build
+├── eslint.config.mjs              # ESLint rules
 ├── k3s-deployment.yaml            # K3s Deployment + Service + Ingress
+├── k3s-deployment.private.yaml    # Deployment with real env values inlined (git-ignored, not committed)
 ├── k3s-secret.example.yaml        # Placeholder Secret template (no real values)
 ├── minikube-deployment.yaml       # Local Minikube manifest
+├── next-env.d.ts                  # Auto-generated Next.js type declarations
 ├── next.config.ts                 # Next.js build/runtime config
+├── package.json                   # Dependencies + npm scripts
+├── package-lock.json              # Locked dependency versions
 ├── tailwind.config.js             # Tailwind theme (club colors, fonts)
 ├── .env.example                   # Placeholder env vars template
+├── .env                           # Real secrets (git-ignored, not committed)
 │
 ├── prisma/
 │   ├── schema.prisma              # Database models (User, HomeContent, GalleryImage, Announcement, Article)
@@ -69,9 +75,18 @@ careval3-app/
     │   └── utilities.ts           #   Slug/date/number parsing helpers
     │
     ├── components/
-    │   ├── public/                # Site header, footer, chrome wrapper
-    │   ├── admin/                 # Admin nav, shell, back-link, delete button
-    │   └── forms/                 # Shared image upload field + form styles
+    │   ├── public/
+    │   │   ├── site-header.tsx    #   Header with logo + mobile nav menu
+    │   │   ├── site-footer.tsx    #   Footer
+    │   │   └── site-chrome.tsx    #   Hides header/footer on /admin routes
+    │   ├── admin/
+    │   │   ├── admin-nav.tsx      #   Admin top bar (brand, logout, view site)
+    │   │   ├── admin-shell.tsx    #   Wraps admin pages, hides nav on login
+    │   │   ├── back-link.tsx      #   "← Back to ..." button
+    │   │   └── confirm-delete-button.tsx  # Delete button with confirm dialog
+    │   └── forms/
+    │       ├── image-upload-field.tsx     # Shared file picker + image preview
+    │       └── styles.ts          #   Shared Tailwind class strings
     │
     ├── types/                     # Ambient TypeScript type declarations
     │   ├── global.d.ts             #   Lets TS import .css files
@@ -79,6 +94,7 @@ careval3-app/
     │
     └── app/                       # Next.js App Router routes
         ├── layout.tsx             #   Root layout (fonts, header/footer)
+        ├── globals.css             #   Tailwind + custom design tokens (colors, .club-card, etc.)
         ├── page.tsx                #   Public home page ("/")
         ├── gallery/                #   Public gallery ("/gallery")
         ├── announcements/          #   Public announcements ("/announcements")
